@@ -239,6 +239,126 @@ footer.editing~#receipt{display:none}
 }
 @media(prefers-reduced-motion:reduce){#card.opened *{animation:none!important}}
 </style>
+<style>
+.winter{--ink:#111c2b;background:radial-gradient(ellipse at 50% 24%,#192739 0,transparent 54%),var(--ink);color:#f7e8d3;isolation:isolate;container-type:inline-size;position:relative;overflow:hidden;margin:0 auto;text-align:left;user-select:text;-webkit-user-select:text}
+.winter .pane{position:relative;height:51cqw;background:var(--painting) center bottom/104% auto no-repeat;mask-image:linear-gradient(black 85%,transparent 100%);-webkit-mask-image:linear-gradient(black 85%,transparent 100%);overflow:hidden}
+.winter .pane:after,.winter .pane:before{content:"";position:absolute;inset:-30% 0 0;pointer-events:none;opacity:.75;background:radial-gradient(circle,#f1f6ff 0.8px,transparent 1.6px) 15% 0/25cqw 28cqw,radial-gradient(circle,#f3f6ff90 0.8px,transparent 1.4px) 2% 4%/39cqw 35cqw;animation:winterSnow 11s linear infinite}
+.winter .pane:before{animation-delay:-5.5s;animation-duration:15s;background-size:32cqw 19cqw,38cqw 47cqw}
+@keyframes winterSnow{0%{opacity:0;transform:translate(1%,0)}15%,78%{opacity:.62}100%{opacity:0;transform:translate(-3%,25%)}}
+.winter .greeting{font:italic 7.86cqw/1.2 WinterBook,Georgia,serif;letter-spacing:-.027em;text-align:center;color:#ffdaa1;margin:1.4cqw 0 5.3cqw;text-shadow:0 2px 22px #ffb34c21}
+.winter .words{padding:0 8.2cqw;font:400 clamp(16px,4.15cqw,19.5px)/1.82 Letter,"Kaiti SC","Songti SC",serif;letter-spacing:.018em;line-break:strict;overflow-wrap:anywhere}
+.winter .words p{margin:0;text-wrap:pretty}
+.winter .words p+p{margin-top:.89em}
+.winter .words span{white-space:nowrap}
+.winter .words p:last-child span{color:#ffdaa1}
+.winter .finish{display:flex;justify-content:center;align-items:center;gap:3cqw;padding:6cqw 0 7.4cqw;color:#e9bd82}
+.winter .finish:before,.winter .finish:after{content:"";height:1px;width:14cqw;background:linear-gradient(90deg,transparent,#dca557b0)}
+.winter .finish:after{transform:scaleX(-1)}
+.winter .finish svg{width:3.5cqw;height:3.5cqw;display:block;stroke:none;fill:currentColor}
+@keyframes winterUnfold{from{opacity:.12;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.winter{animation:winterUnfold .75s ease-out both}}
+@media(prefers-reduced-motion:reduce){.winter .pane:before,.winter .pane:after{animation:none}}
+#card.winter-mode{width:min(510px,calc(100vw - 16px));max-width:100vw;max-height:none;padding:0;border:1px solid #a3c3e138;border-radius:12px;background:#111c2b;overflow:hidden;box-shadow:0 18px 80px #030716aa}
+#card.winter-mode::backdrop{background:#020714bf;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#card.winter-mode>:not(#winter-scroll,#close){display:none!important}
+#card.winter-mode #close{z-index:3;right:3px;top:3px;color:#fff0d7;background:radial-gradient(circle,#101b2cbb 52%,transparent 55%);border-radius:50%;display:grid;place-items:center}
+#card.winter-mode #close:focus-visible{outline-offset:-5px}
+#winter-scroll{max-height:90vh;max-height:min(var(--card-height,94dvh),94dvh,calc(100dvh - 20px - 2 * max(env(safe-area-inset-top),env(safe-area-inset-bottom))));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a4865e61 transparent;touch-action:pan-y;outline-offset:-3px;overflow-anchor:none}
+#winter-scroll:not(.painted) .pane{background:radial-gradient(ellipse at center,#c6925244,transparent 65%),linear-gradient(#0c182e,#223856)}
+#card.winter-mode .greeting{font-weight:500}
+</style>
+<!-- This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -321,6 +441,14 @@ footer.editing~#receipt{display:none}
     <button type="submit" id="unlockBtn">解锁祝福</button>
   </form>
 
+  <div id="winter-scroll" tabindex="0" aria-label="圣诞来信" hidden>
+    <article class="winter" aria-labelledby="greeting">
+      <div class="pane" role="img" aria-label="雪夜的窗里亮着暖灯"></div>
+      <h1 id="greeting" class="greeting"></h1>
+      <section class="words"></section>
+      <div class="finish" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0"/></svg></div>
+    </article>
+  </div>
   <p id="message"></p>
   <p id="byline" dir="auto"></p>
   <button type="button" id="copyLetter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copyIcon"/></svg>复制这只蝴蝶的链接</button>
@@ -6233,6 +6361,7 @@ function wake(){wakeUntil=performance.now()+1500;nextQuiet=0}
 for(const event of ['pointerdown','keydown','wheel','resize','focus','click'])
   window.addEventListener(event,wake,{capture:true,passive:true});
 function frame(){
+  if(card.open&&card.classList.contains('winter-mode')&&!pendingNumber){requestAnimationFrame(frame);return}
   const now=performance.now();
   const quiet=tree.started===null&&!tree.hover&&!dragging&&now>wakeUntil;
   if(quiet&&now<nextQuiet-2){requestAnimationFrame(frame);return}
@@ -6465,7 +6594,61 @@ function receipt(w){
 $('dismissReceipt').onclick=()=>$('receipt').hidden=true;
 $('copyReceipt').onclick=()=>copyLink(receiptNo,$('receiptHelp'),$('receiptFallback'));
 $('copyLetter').onclick=()=>copyLink(wishes[cardIndex].number,$('shareStatus'),$('copyFallback'));
+const winterId='ae872589-cb53-45c5-9b5f-af18a48a75d0';
+const readingPane=$('winter-scroll');
+const artStyle=document.createElement('style');
+let artRequest;
+// Start loading only the selected letter's encrypted artwork while the keyboard is open.
+function loadArt(){
+  return artRequest??=fetch('./winter.bin').then(r=>{
+    if(!r.ok)throw Error('art');
+    return r.arrayBuffer();
+  }).catch(()=>{artRequest=null;return null});
+}
+async function openArt(secret){
+  const bytes=new Uint8Array(await loadArt());
+  if(!bytes.length)return '';
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:new TextEncoder().encode(winterId)},key,bytes.subarray(12));
+  return new TextDecoder().decode(plain);
+}
+function displayLetter(note,current){
+  const [title,...paragraphs]=note.text.split(/\r?\n\r?\n/);
+  $('greeting').textContent=title;
+  const words=readingPane.querySelector('.words');
+  for(const [i,line] of paragraphs.entries()){
+    const p=document.createElement('p');
+    const start=line.lastIndexOf('，')+1;
+    if(start && (i===paragraphs.length-1 || /[A-Z]/.test(line))){
+      p.append(line.slice(0,start));
+      const end=document.createElement('span');
+      end.textContent=line.slice(start);
+      p.append(end);
+    }else p.textContent=line;
+    words.append(p);
+  }
+  card.classList.add('winter-mode');
+  card.setAttribute('aria-labelledby','greeting');
+  card.removeAttribute('aria-describedby');
+  readingPane.hidden=false;
+  readingPane.scrollTop=0;
+  openArt(note.art).then(style=>{
+    if(!style||!current())return;
+    artStyle.textContent=style;
+    document.head.append(artStyle);
+    readingPane.classList.add('painted');
+  }).catch(()=>{}); // The letter remains readable on an interrupted image download.
+}
 function clearLetter(){
+  readingPane.hidden=true;
+  readingPane.classList.remove('painted');
+  artStyle.remove();artStyle.textContent='';
+  readingPane.querySelector('.words').replaceChildren();
+  $('greeting').textContent='';
+  card.classList.remove('winter-mode');
+  card.setAttribute('aria-labelledby','count');
+  card.setAttribute('aria-describedby','message');
+
   readEpoch++;
   shownKey=null;
   passphrase.value='';mask(passphrase,$('revealRead'));
@@ -6496,6 +6679,8 @@ function openWish(index){
   if(locked&&card.open&&shownKey===wish.key)return;
   clearLetter();
   shownKey=wish.key;
+  passphrase.inputMode=wish.key===winterId?'numeric':'text';
+  if(wish.key===winterId)loadArt();
   card.classList.toggle('secure',locked);
   $('count').textContent=locked?'密码祝福 · '+numberText(wish.number)+' 号':
     '愿望簿  /  '+String(cardIndex+1).padStart(2,'0')+'  ·  '+String(wishes.length).padStart(2,'0');
@@ -6537,7 +6722,8 @@ readLock.addEventListener('submit',async e=>{
     if(!current())return;
     // Plaintext exists only in this open dialog. Never attach it to a synced wish.
     passphrase.value='';readLock.hidden=true;
-    showText(clear.text,clear.signature||'匿名');
+    if(w.key===winterId)displayLetter(clear,current);
+    else showText(clear.text,clear.signature||'匿名');
     card.classList.add('opened');
     card.scrollTop=0;
     $('close').focus({preventScroll:true});
