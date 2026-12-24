@@ -195,6 +195,8 @@ footer.editing #notice{display:none}
 /* Encrypted letters */
 #secretRow,.secretLine{display:flex;align-items:center;gap:6px;border:1px solid #f5cf9745;border-radius:12px;padding:0 5px 0 12px;background:#09060c66}
 #secretRow{margin-top:10px}
+#lockedWish+span{flex-direction:column;gap:1px;padding:4px 0;line-height:1.35}
+#lockedWish+span small{display:block;color:#c7def0;font-size:11px}
 #secretRow:focus-within,.secretLine:focus-within{border-color:#f4d49a}
 #secretRow input,.secretLine input{flex:1;min-width:0;width:0;user-select:text;outline:none;font:16px var(--mono);height:41px;letter-spacing:.03em}
 #secretRow input::placeholder,.secretLine input::placeholder{font-size:13px;color:#d3c1ba}
@@ -220,6 +222,7 @@ footer.editing~#receipt{display:none}
 #unlockStatus,#shareStatus{font-size:12px;text-align:center;line-height:1.6;color:#c2d5df;min-height:1.6em;margin:10px auto}
 #unlockStatus.problem{color:#ffc09d}
 #unlockBtn{width:100%;padding:0 16px;font-size:14px;letter-spacing:.17em;background:linear-gradient(130deg,#fce4b9,#edc17f);border-radius:24px;color:#251827}
+#ownerOpen{margin:4px auto 0;display:block;color:#b3def6;font-size:13px;letter-spacing:.04em;min-height:44px}
 #unlockBtn:hover{color:#000;filter:brightness(1.06)}
 #copyLetter{display:flex;justify-content:center;gap:6px;font-size:12px;color:#ded2ba;margin:4px auto 0}
 #copyLetter svg{width:16px}
@@ -404,7 +407,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
       <div role="radiogroup" aria-label="谁能看到祝福">
         <label class="choice"><input type="radio" name="visibility" value="public" id="publicWish"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>公开祝福</span></label>
-        <label class="choice"><input type="radio" name="visibility" value="locked" id="lockedWish"><span><svg viewBox="0 0 52 36" aria-hidden="true" style="stroke-width:3;color:#8eddff"><path d="M26 21C21 5 5 0 2 2Q0 14 12 20C2 25 14 44 26 22C38 44 50 25 40 20Q52 14 50 2C47 0 31 5 26 21Z"/></svg>密码祝福</span></label>
+        <label class="choice"><input type="radio" name="visibility" value="locked" id="lockedWish"><span>密码祝福<small>管理员也可读</small></span></label>
       </div>
       <div id="secretRow" hidden>
         <input type="password" id="letterPassword" placeholder="设置密码，至少 6 个字符" maxlength="64" aria-label="设置这条祝福的密码" autocomplete="new-password" autocapitalize="off" spellcheck="false" enterkeyhint="send">
@@ -439,6 +442,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <p id="unlockStatus" role="status"></p>
     <button type="submit" id="unlockBtn">解锁祝福</button>
+    <button type="button" id="ownerOpen" hidden>用管理员钥匙打开</button>
+    <input id="ownerFile" type="file" accept=".json,application/json" hidden>
   </form>
 
   <div id="winter-scroll" tabindex="0" aria-label="圣诞来信" hidden>
@@ -4609,7 +4614,7 @@ const WishStore=(()=>{
   async function list(){
     const rows=[];
     for(;;){
-      const batch=await api('christmas_wishes?select=id,message,signature,created_at,lock_no,lock_salt&order=created_at.desc,id.desc&limit=250&offset='+rows.length);
+      const batch=await api('christmas_wishes?select=id,message,signature,created_at,lock_no,lock_salt,shared_with_owner&order=created_at.desc,id.desc&limit=250&offset='+rows.length);
       if(!Array.isArray(batch))throw Error('Invalid response');
       rows.push(...batch);
       if(batch.length<250)break;
@@ -4618,7 +4623,7 @@ const WishStore=(()=>{
   }
   function record(r){
     const locked=Number.isSafeInteger(r.lock_no)&&r.lock_no>0;
-    return {key:r.id,number:r.lock_no,salt:r.lock_salt,scope:locked?'locked':'public',
+    return {key:r.id,shared:r.shared_with_owner===true,number:r.lock_no,salt:r.lock_salt,scope:locked?'locked':'public',
       id:parseInt(r.id.slice(0,8),16)%1000000+1,
       text:locked?'':r.message,signature:locked?'':r.signature};
   }
@@ -4640,17 +4645,34 @@ const WishStore=(()=>{
     const root=await subtle.importKey('raw',bits,'HKDF',false,['deriveKey','deriveBits']);
     new Uint8Array(bits).fill(0);
     const kdf=role=>({name:'HKDF',salt,hash:'SHA-256',info:context(id+'/'+role)});
-    const key=await subtle.deriveKey(kdf('message'),root,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const key=await subtle.deriveKey(kdf('message'),root,{name:'AES-GCM',length:256},false,['encrypt','decrypt','wrapKey','unwrapKey']);
     const access=encode(await subtle.deriveBits(kdf('access'),root,256));
     return {key,access};
   }
+  // V2 stores one message. Each intended recipient gets a separate key wrap.
+  const aes=(id,iv)=>({name:'AES-GCM',iv,additionalData:context(id)});
+  const rsa={name:'RSA-OAEP',hash:'SHA-256'};
+  const random=n=>crypto.getRandomValues(new Uint8Array(n));
   async function pack(id,text,signature,password){
-    const salt=crypto.getRandomValues(new Uint8Array(16));
-    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const salt=random(16),nonce=random(12),iv=random(12);
     const {key,access}=await keys(password,salt,id);
-    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:context(id)},key,
-      utf8(JSON.stringify({text,signature})));
-    return {p_id:id,p_salt:encode(salt),p_access:access,p_box:encode([...iv,...new Uint8Array(encrypted)])};
+    const owner=await crypto.subtle.importKey('spki',decode('MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoWh5wxMV0WlvOQxTio/nWKrYED1HAuhfEvjcY8l8eV1gwroVFhfd2mH8WBWdVIKh5GRPAH7vCSrip79wskT2I5nJcrmw5ngsxqHYZ7L5RvHtW3/1t0DJlxH5ae2JBsTos9JHIWxGFvCNfBwXv4Q0QYmMSKdUVVwG5UVZdtdLs+OrQauWaWGXSIPUxJZ/FiSvwfjwuFDBJ0pIjQppg+LJt9WdtxdQd8FFFRajjfgdoC49oCkD45EN2zqYiuiesyAsUXwAWjmC6xTqSX7BPLbZrfBVGNTyfKsQnxItP+QwAW1Hh1JO3xbe5sua+7WM1yt3b4pNvgWqYKo6++XgFARdbDr0wwUZXh2qATPTrtW/LnELB4Dfjc5C29Oe8jM2+6pXXWrCBuRB6mvrW2sX5iaM/C3p+w2xNhvUPS1cs581bl2cTQcenbGQpeS6haOnIcJUiJkIMpG+4OIZzaHgQb9bno4NBL0zpM19UTsKg7RQ62fcZZifvQziPDO2kmxwiyBlAgMBAAE='),rsa,false,['wrapKey']);
+    const content=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+    const [reader,admin,data]=await Promise.all([
+      crypto.subtle.wrapKey('raw',content,key,aes(id+'/reader',nonce)),
+      crypto.subtle.wrapKey('raw',content,owner,{name:'RSA-OAEP',label:context(id+'/owner')}),
+      crypto.subtle.encrypt(aes(id+'/shared',iv),content,utf8(JSON.stringify({text,signature})))
+    ]);
+    return {p_id:id,p_salt:encode(salt),p_access:access,p_consent:true,p_wrapped:encode(admin),
+      p_box:encode([...nonce,...new Uint8Array(reader),...iv,...new Uint8Array(data)])};
+  }
+  async function readContent(w,key,data){
+    const domain=w.shared?w.key+'/shared':w.key;
+    const clear=await crypto.subtle.decrypt(aes(domain,data.subarray(0,12)),key,data.subarray(12));
+    const note=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear));
+    if(typeof note.text!=='string'||!note.text.trim()||note.text.length>240||
+      typeof note.signature!=='string'||note.signature.length>20)throw Error('format');
+    return note;
   }
   async function unlock(w,password){
     const {key,access}=await keys(password,decode(w.salt),w.key);
@@ -4658,13 +4680,29 @@ const WishStore=(()=>{
     if(result.error)throw Object.assign(Error(result.error),{seconds:result.seconds});
     try{
       const data=decode(result.box);
-      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:context(w.key)},
-        key,data.subarray(12));
-      const note=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear));
-      if(typeof note.text!=='string'||!note.text.trim()||note.text.length>240||
-        typeof note.signature!=='string'||note.signature.length>20)throw Error('format');
-      return note;
+      if(!w.shared)return await readContent(w,key,data);
+      const content=await crypto.subtle.unwrapKey('raw',data.subarray(12,60),key,
+        aes(w.key+'/reader',data.subarray(0,12)),'AES-GCM',false,['decrypt']);
+      return await readContent(w,content,data.subarray(60));
     }catch{throw Error('invalid')}
+  }
+  async function unlockOwner(w,file){
+    if(!w.shared||!file||file.size>8192)throw Error('owner');
+    let owner,capability;
+    try{
+      const data=JSON.parse(await file.text());
+      if(data.format!=='tree-owner-v1'||typeof data.access!=='string'||!/^[a-f0-9]{64}$/.test(data.access))throw Error();
+      owner=await crypto.subtle.importKey('pkcs8',decode(data.privateKey),rsa,false,['unwrapKey']);
+      capability=data.access;
+    }catch{throw Error('owner')}
+    const result=await api('rpc/open_shared_letter',{p_id:w.key,p_capability:capability})
+      .catch(err=>{throw /HTTP 40[13]/.test(err.message)?Error('owner'):err});
+    if(result.error)throw Error(result.error);
+    try{
+      const key=await crypto.subtle.unwrapKey('raw',decode(result.wrapped),owner,
+        {name:'RSA-OAEP',label:context(w.key+'/owner')},'AES-GCM',false,['decrypt']);
+      return await readContent(w,key,decode(result.box));
+    }catch{throw Error('owner')}
   }
   async function add(draft){
     const {key:id,text,signature,isPublic}=draft;
@@ -4673,10 +4711,11 @@ const WishStore=(()=>{
       if(ok!==true)throw Error('unconfirmed');
       return record({id,message:text,signature});
     }
+    if(draft.consent!==true)throw Error('consent');
     draft.packed??=await pack(id,text,signature,draft.password);
-    const no=await api('rpc/seal_christmas_wish',draft.packed);
+    const no=await api('rpc/send_shared_letter',draft.packed);
     if(!Number.isSafeInteger(no)||no<1)throw Error('unconfirmed');
-    return record({id,lock_no:no,lock_salt:draft.packed.p_salt});
+    return record({id,lock_no:no,shared_with_owner:true,lock_salt:draft.packed.p_salt});
   }
 
   function watch(onChange,onStatus){
@@ -4685,7 +4724,7 @@ const WishStore=(()=>{
       .on('postgres_changes',{event:'*',schema:'public',table:'christmas_wishes'},onChange)
       .subscribe(status=>onStatus(status==='SUBSCRIBED'));
   }
-  return {local,list,add,newId,watch,unlock};
+  return {local,list,add,newId,watch,unlock,unlockOwner};
 })();
 
 // Height is normalized at the base and tip. Keep the new pigment behind the travelling highlight.
@@ -6430,7 +6469,7 @@ function describeAudience(problem=''){
   const locked=$('lockedWish').checked;
   $('secretRow').hidden=!locked;
   hint.textContent=problem||(isPublic()?'祝福和署名将公开，所有人都可以阅读。':
-    locked?'冰蓝色蝴蝶需凭密码打开。密码丢失无法找回。':'选择一种方式，再放飞祝福。');
+    locked?'发送即同意管理员阅读祝福和署名，其他人需密码。':'选择一种方式，再放飞祝福。');
 }
 function writing(show){
   if(sending||flight)return;
@@ -6587,7 +6626,7 @@ async function copyLink(n,status,box){
 function receipt(w){
   receiptNo=w.number;
   $('receiptName').textContent='冰蓝蝴蝶 · '+numberText(receiptNo)+' 号';
-  $('receiptHelp').textContent='将密码单独告诉对方';
+  $('receiptHelp').textContent='请将密码单独告诉对方';
   $('receiptFallback').hidden=true;
   $('receipt').hidden=false;
 }
@@ -6652,6 +6691,7 @@ function clearLetter(){
   readEpoch++;
   shownKey=null;
   passphrase.value='';mask(passphrase,$('revealRead'));
+  $('ownerOpen').hidden=true;$('ownerFile').value='';
   readLock.hidden=true;readLock.removeAttribute('aria-busy');
   for(const el of readLock.elements)el.disabled=false;
   $('unlockBtn').textContent='解锁祝福';
@@ -6659,7 +6699,7 @@ function clearLetter(){
   $('shareStatus').textContent='';$('copyFallback').hidden=true;
   card.classList.remove('opened');
   unlockStatus.classList.remove('problem');
-  unlockStatus.textContent='任何知道密码的人都可以阅读';
+  unlockStatus.textContent='请使用发送者告诉你的密码';
 }
 function showText(text,author){
   $('message').hidden=$('byline').hidden=false;
@@ -6686,6 +6726,7 @@ function openWish(index){
     '愿望簿  /  '+String(cardIndex+1).padStart(2,'0')+'  ·  '+String(wishes.length).padStart(2,'0');
   card.style.setProperty('--butterfly',locked?'#89ddff':'#'+colorFor(wish.id).getHexString());
   readLock.hidden=$('copyLetter').hidden=!locked;
+  $('ownerOpen').hidden=!locked||!wish.shared;
   $('message').hidden=$('byline').hidden=locked;
   if(!locked)showText(wish.text,wishLabel(wish));
   flyAway();hover();
@@ -6700,17 +6741,23 @@ function openWish(index){
 passphrase.addEventListener('input',()=>{
   if(unlockStatus.classList.contains('problem')){
     unlockStatus.classList.remove('problem');
-    unlockStatus.textContent='任何知道密码的人都可以阅读';
+    unlockStatus.textContent='请使用发送者告诉你的密码';
   }
 });
-readLock.addEventListener('submit',async e=>{
-  e.preventDefault();
+readLock.addEventListener('submit',e=>{e.preventDefault();readWish()});
+$('ownerOpen').onclick=()=>$('ownerFile').click();
+$('ownerFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(file)readWish(file);
+};
+async function readWish(file){
   const w=wishes[cardIndex];
   if(!card.open||w?.scope!=='locked'||readLock.hidden||readLock.hasAttribute('aria-busy'))return;
   const epoch=++readEpoch;
   const current=()=>epoch===readEpoch&&shownKey===w.key&&card.open;
+  if(file&&!w.shared)return;
   const secret=passphrase.value.trim();
-  if(!secret){unlockStatus.textContent='请先输入密码';passphrase.focus();return}
+  if(!file&&!secret){unlockStatus.textContent='请先输入密码';passphrase.focus();return}
   mask(passphrase,$('revealRead'));
   readLock.setAttribute('aria-busy','true');
   for(const el of readLock.elements)el.disabled=true;
@@ -6718,7 +6765,7 @@ readLock.addEventListener('submit',async e=>{
   unlockStatus.classList.remove('problem');
   unlockStatus.textContent='正在打开这封祝福…';
   try{
-    const clear=await WishStore.unlock(w,secret);
+    const clear=file?await WishStore.unlockOwner(w,file):await WishStore.unlock(w,secret);
     if(!current())return;
     // Plaintext exists only in this open dialog. Never attach it to a synced wish.
     passphrase.value='';readLock.hidden=true;
@@ -6731,6 +6778,7 @@ readLock.addEventListener('submit',async e=>{
     if(!current())return;
     unlockStatus.classList.add('problem');
     unlockStatus.textContent=({
+      owner:'钥匙不匹配，请选择这棵树的管理员钥匙文件。',
       denied:'密码不对，请检查后重试。',
       unavailable:'这条祝福已被移除。',
       wait:'尝试次数过多，请在 '+(err.seconds||60)+' 秒后再试。',
@@ -6745,7 +6793,7 @@ readLock.addEventListener('submit',async e=>{
       $('unlockBtn').textContent='解锁祝福';
     }
   }
-});
+}
 function linkNumber(){
   const m=/^#letter=([1-9][0-9]{0,9})$/.exec(location.hash);
   return m?Number(m[1]):0;
@@ -7028,7 +7076,7 @@ form.addEventListener('submit',async e=>{
   }
   if(!share&&!crypto.subtle){describeAudience('此浏览器不支持加密，请用浏览器打开 HTTPS 链接。');return}
   if(!retry||text!==retry.text||name!==retry.signature||share!==retry.isPublic||password!==retry.password){
-    retry={key:WishStore.newId(),text,signature:name,isPublic:share,password};
+    retry={key:WishStore.newId(),text,signature:name,isPublic:share,password,consent:$('lockedWish').checked};
   }
   sending=true;revision++;
   mask(letterPassword,$('revealWrite'));
