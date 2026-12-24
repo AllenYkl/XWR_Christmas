@@ -192,11 +192,75 @@ footer.editing #notice{display:none}
  #wishForm{width:calc(100% - 28px)}
 }
 @media(prefers-reduced-motion:reduce){#delivery{animation:none}}
+/* Encrypted letters */
+#secretRow,.secretLine{display:flex;align-items:center;gap:6px;border:1px solid #f5cf9745;border-radius:12px;padding:0 5px 0 12px;background:#09060c66}
+#secretRow{margin-top:10px}
+#secretRow:focus-within,.secretLine:focus-within{border-color:#f4d49a}
+#secretRow input,.secretLine input{flex:1;min-width:0;width:0;user-select:text;outline:none;font:16px var(--mono);height:41px;letter-spacing:.03em}
+#secretRow input::placeholder,.secretLine input::placeholder{font-size:13px;color:#d3c1ba}
+#secretRow button,.secretLine button{color:var(--gold);font-size:12px;min-height:40px}
+#secretRow button svg,.secretLine button svg{margin:auto;width:19px}
+#delivery{max-height:var(--writing-height,65dvh);overflow:auto;overscroll-behavior:contain}
+#deliveryHint{margin-top:8px;line-height:1.55}
+#delivery .choice:has(#lockedWish:checked) span{border-color:#8ad7f3a6;color:#bbecff;background:#4ab5ee1c}
+#lockLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.seal{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;color:#ffdf97;transition:opacity .3s;width:64px;height:44px;will-change:transform;cursor:pointer}
+.seal>span{display:flex;align-items:center;justify-content:center;gap:3px;font:11px var(--mono);padding:3px 7px;background:linear-gradient(145deg,#183955f5,#0e152aed);border:1px solid #efcb85cf;border-radius:14px;box-shadow:0 0 12px #59b9ff85,0 2px 6px #000b}
+.seal svg{width:14px;height:15px;stroke-width:2;filter:drop-shadow(0 0 3px #ffbd4773)}
+.seal:hover>span,.seal:focus-visible>span{border-color:#fff5d4;color:#fff3c5;background:#204467}
+.seal:active>span{scale:.93}
+footer.editing~#receipt{display:none}
+#receipt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 74px);width:max-content;max-width:94vw;border:1px solid #80cfe26e;border-radius:20px;box-shadow:0 12px 35px #08091866;background:linear-gradient(125deg,#152b40f7,#120f1cfa);display:flex;align-items:center;gap:12px;padding:8px 5px 8px 17px;font:13px/1.6 var(--mono);color:#d6f5ff}
+#receipt small{display:block;font-size:11px;color:#bac9d7}
+#receipt button{font-size:12px;color:var(--gold)}
+#dismissReceipt{min-width:32px;font-size:18px!important}
+#receiptName{font-weight:400}
+#receipt button:not(#dismissReceipt){white-space:nowrap}
+#card.secure{background:radial-gradient(ellipse at 50% 0%,#193c57ed,transparent 75%),linear-gradient(125deg,#0b1726f5,#110e1bf7);border-color:#95dafa73;padding:30px 28px 16px;width:min(398px,92vw);max-height:var(--card-height,92dvh);overflow:auto}
+#card.secure .butterfly-icon{display:none}
+#card.secure h2{color:#b3e9ff;letter-spacing:.12em;font:15px var(--mono);margin-bottom:14px}
+#lockMedallion{position:relative;margin:0 auto 12px;width:64px;height:59px;display:grid;place-items:center;color:var(--gold);isolation:isolate}
+#lockMedallion:before{content:"";position:absolute;inset:7px 10px;border-radius:14px;transform:rotate(45deg);border:1px solid #c2e8ff55;background:#76c7fd16;box-shadow:0 0 26px #63bbff25}
+#lockMedallion svg{width:29px;height:29px;stroke-width:1.4;filter:drop-shadow(0 1px 9px #ffbf4990)}
+#card.opened #lockMedallion{animation:unseal .68s ease-out both}
+#card.opened #message{animation:appear .55s ease-out}
+#card.opened #lockMedallion:after{content:'';position:absolute;width:3px;height:3px;border-radius:50%;box-shadow:0 -22px #ffedb4,20px -10px #fefff3,17px 18px #fcebbb,-16px -16px #bbf6ff,-22px 10px #fff6e2,-5px 25px #ffce80,28px 7px #a7e5ff;animation:starlight .85s ease-out both}
+@keyframes unseal{0%{transform:scale(.9)}32%{transform:scale(1.16);filter:brightness(1.7)}100%{transform:scale(1)}}
+@keyframes starlight{0%{transform:scale(.4);opacity:0}32%{opacity:1}100%{transform:scale(1.9) rotate(12deg);opacity:0}}
+#readLock{margin:0 auto;max-width:304px}
+#unlockStatus,#shareStatus{font-size:12px;text-align:center;line-height:1.6;color:#c2d5df;min-height:1.6em;margin:10px auto}
+#unlockStatus.problem{color:#ffc09d}
+#unlockBtn{width:100%;padding:0 16px;font-size:14px;letter-spacing:.17em;background:linear-gradient(130deg,#fce4b9,#edc17f);border-radius:24px;color:#251827}
+#unlockBtn:hover{color:#000;filter:brightness(1.06)}
+#copyLetter{display:flex;justify-content:center;gap:6px;font-size:12px;color:#ded2ba;margin:4px auto 0}
+#copyLetter svg{width:16px}
+#shareStatus:empty{display:none}
+#copyFallback,#receiptFallback{user-select:text;font:12px var(--mono);color:#eee;width:100%;border-bottom:1px solid #cec0ac}
+#receiptFallback{position:absolute;bottom:100%;left:0;min-height:34px;padding:4px 10px;background:#142331;border-radius:10px}
+@media(max-width:640px){
+ #receipt{bottom:calc(var(--bottom) + 103px)}
+ #receipt{gap:8px;font-size:12px}
+ #card.secure{padding:23px 22px 10px}
+}
+@media(max-height:540px){
+ #card.secure{padding:11px 23px 5px}
+ #lockMedallion{height:44px;transform:scale(.7);margin:0 auto 2px}
+ #lockMedallion:before{inset:0 10px}
+ #card.secure h2{margin:2px 0 8px}
+ #unlockStatus{margin:5px auto}
+ #copyLetter{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){#card.opened *{animation:none!important}}
 </style>
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0">
   <defs>
+    <symbol id="padlock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2.5"/></symbol>
+    <symbol id="unlocked" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2.5"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10q0 1 2 1"/></symbol>
+
     <symbol id="trim" viewBox="0 0 152 18">
       <path d="M2 9h52m44 0h52M58 9l4-1.6L66 9l-4 1.6zm28 0 4-1.6L94 9l-4 1.6z"/>
       <path fill="currentColor" stroke="none" d="M76 0Q77 8 83 9Q77 10 76 18Q75 10 69 9Q75 8 76 0"/>
@@ -204,6 +268,7 @@ footer.editing #notice{display:none}
   </defs>
 </svg>
 <canvas id="scene" tabindex="0" aria-label="芍药圣诞树。拖动旋转，滚轮或双指缩放，轻触树顶的芍药唤醒花树，点击彩蝶读心愿。也可按左右方向键旋转，按回车点亮。"></canvas>
+<div id="lockLayer"></div>
 <nav aria-label="选择圣诞树氛围">
   <button data-palette="gildedGarden" aria-pressed="true"><i class="swatch" style="--hue:#edac46;--shine:#fcad4160"></i>鎏金花夜</button>
   <button data-palette="vintageClassic" aria-pressed="false"><i class="swatch" style="--hue:#be3047;--shine:#d6274859"></i>古典圣诞</button>
@@ -234,25 +299,49 @@ footer.editing #notice{display:none}
         <button type="button" id="fold" aria-label="收起选项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
       </div>
       <div role="radiogroup" aria-label="谁能看到祝福">
-        <label class="choice"><input type="radio" name="visibility" value="private" id="privateWish" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>仅树主人可见</span></label>
-        <label class="choice"><input type="radio" name="visibility" value="public" id="publicWish"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>所有人可见</span></label>
+        <label class="choice"><input type="radio" name="visibility" value="public" id="publicWish"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>公开祝福</span></label>
+        <label class="choice"><input type="radio" name="visibility" value="locked" id="lockedWish"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#padlock"/></svg>密码祝福</span></label>
       </div>
-      <p id="deliveryHint" role="status">私信只送给树主人，你可在本页重读。</p>
+      <div id="secretRow" hidden>
+        <input type="password" id="letterPassword" placeholder="设置密码，至少 6 个字符" maxlength="64" aria-label="设置这条祝福的密码" autocomplete="new-password" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="button" id="revealWrite" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#eye"/></svg></button>
+      </div>
+      <p id="deliveryHint" role="status">选择一种方式，再放飞祝福。</p>
+
     </div>
     <button id="send" type="submit" aria-label="放飞愿望">放飞<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h21m-6-6 6 6-6 6"/></svg></button>
   </form>
-  <button id="openBook" title="查看大家的公开祝福和本页的心愿">
+  <button id="openBook" title="查看公开祝福与密码祝福">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
     <span>愿望簿 <b id="total"></b> <small id="connection">未同步</small></span>
   </button>
   <div id="notice" role="status"></div>
 </footer>
+<div id="receipt" role="status" hidden>
+  <div><strong id="receiptName"></strong><small id="receiptHelp"></small></div>
+  <button type="button" id="copyReceipt">复制链接</button>
+  <button type="button" id="dismissReceipt" aria-label="关闭发送提示">×</button>
+  <input id="receiptFallback" readonly hidden aria-label="专属链接">
+</div>
 <aside id="verse" role="status" hidden><button id="release" aria-label="让蝴蝶飞走">×</button><div id="folio"></div><p id="poem"></p></aside>
 <dialog id="card" aria-labelledby="count" aria-describedby="message">
   <button id="close" autofocus aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-  <svg class="butterfly-icon" viewBox="0 0 52 36" aria-hidden="true"><path d="M26 21C21 5 5 0 2 2Q0 14 12 20C2 25 14 44 26 22C38 44 50 25 40 20Q52 14 50 2C47 0 31 5 26 21ZM26 22V13Q26 8 21 5M26 14Q26 8 31 5M26 21L12 20M26 21L40 20"/></svg><h2 id="count"></h2>
+  <svg class="butterfly-icon" viewBox="0 0 52 36" aria-hidden="true"><path d="M26 21C21 5 5 0 2 2Q0 14 12 20C2 25 14 44 26 22C38 44 50 25 40 20Q52 14 50 2C47 0 31 5 26 21ZM26 22V13Q26 8 21 5M26 14Q26 8 31 5M26 21L12 20M26 21L40 20"/></svg>  <div id="lockMedallion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use id="lockShape" href="#padlock"/></svg></div>
+  <h2 id="count"></h2>
+  <form id="readLock" hidden autocomplete="off">
+    <div class="secretLine">
+      <input id="passphrase" type="password" placeholder="输入这只蝴蝶的密码" aria-label="解锁密码" autocomplete="off" maxlength="64" enterkeyhint="go" autocapitalize="off" spellcheck="false" required>
+      <button id="revealRead" type="button" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#eye"/></svg></button>
+    </div>
+    <p id="unlockStatus" role="status"></p>
+    <button type="submit" id="unlockBtn">解锁祝福</button>
+  </form>
+
   <p id="message"></p>
   <p id="byline" dir="auto"></p>
+  <button type="button" id="copyLetter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copyIcon"/></svg>复制这只蝴蝶的链接</button>
+  <p id="shareStatus" role="status"></p>
+  <input id="copyFallback" readonly hidden aria-label="专属链接">
   <div class="paging">
     <button id="prev" aria-label="上一条愿望"><svg viewBox="0 0 24 24"><path d="M3 12h18M10 5l-7 7 7 7"/></svg></button>
     <svg class="flourish" aria-hidden="true"><use href="#trim"/></svg>
@@ -4408,33 +4497,83 @@ const WishStore=(()=>{
   async function list(){
     const rows=[];
     for(;;){
-      const batch=await api('christmas_wishes?select=id,message,signature,created_at&order=created_at.desc,id.desc&limit=250&offset='+rows.length);
+      const batch=await api('christmas_wishes?select=id,message,signature,created_at,lock_no,lock_salt&order=created_at.desc,id.desc&limit=250&offset='+rows.length);
       if(!Array.isArray(batch))throw Error('Invalid response');
       rows.push(...batch);
       if(batch.length<250)break;
     }
-    return rows.reverse().map(r=>record(r.id,r.message,r.signature,true));
+    return rows.reverse().map(record);
   }
-  function record(key,text,signature,isPublic){
-    return {key,text,signature,scope:isPublic?'public':'private',id:parseInt(key.slice(0,8),16)%1000000+1};
+  function record(r){
+    const locked=Number.isSafeInteger(r.lock_no)&&r.lock_no>0;
+    return {key:r.id,number:r.lock_no,salt:r.lock_salt,scope:locked?'locked':'public',
+      id:parseInt(r.id.slice(0,8),16)%1000000+1,
+      text:locked?'':r.message,signature:locked?'':r.signature};
   }
   function newId(){
     const bytes=crypto.getRandomValues(new Uint8Array(16));
     bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
     return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');
   }
-  async function add({key,text,signature,isPublic}){
-    const saved=await api('rpc/send_christmas_wish',{p_id:key,p_message:text,p_signature:signature,p_public:isPublic});
-    if(saved!==true)throw Error('Not confirmed');
-    return record(key,text,signature,isPublic);
+  const encode=data=>btoa(String.fromCharCode(...new Uint8Array(data)));
+  const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+  const utf8=text=>new TextEncoder().encode(text);
+  const context=id=>utf8('XWR-Christmas/v1/'+id);
+  // Separate the decryption key from the credential used to fetch the encrypted envelope.
+  async function keys(password,salt,id){
+    const subtle=crypto.subtle;
+    if(!subtle)throw Error('unsupported');
+    const source=await subtle.importKey('raw',utf8(password.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+    const bits=await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},source,256);
+    const root=await subtle.importKey('raw',bits,'HKDF',false,['deriveKey','deriveBits']);
+    new Uint8Array(bits).fill(0);
+    const kdf=role=>({name:'HKDF',salt,hash:'SHA-256',info:context(id+'/'+role)});
+    const key=await subtle.deriveKey(kdf('message'),root,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const access=encode(await subtle.deriveBits(kdf('access'),root,256));
+    return {key,access};
   }
+  async function pack(id,text,signature,password){
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const {key,access}=await keys(password,salt,id);
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:context(id)},key,
+      utf8(JSON.stringify({text,signature})));
+    return {p_id:id,p_salt:encode(salt),p_access:access,p_box:encode([...iv,...new Uint8Array(encrypted)])};
+  }
+  async function unlock(w,password){
+    const {key,access}=await keys(password,decode(w.salt),w.key);
+    const result=await api('rpc/open_christmas_wish',{p_id:w.key,p_access:access});
+    if(result.error)throw Object.assign(Error(result.error),{seconds:result.seconds});
+    try{
+      const data=decode(result.box);
+      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:context(w.key)},
+        key,data.subarray(12));
+      const note=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear));
+      if(typeof note.text!=='string'||!note.text.trim()||note.text.length>240||
+        typeof note.signature!=='string'||note.signature.length>20)throw Error('format');
+      return note;
+    }catch{throw Error('invalid')}
+  }
+  async function add(draft){
+    const {key:id,text,signature,isPublic}=draft;
+    if(isPublic){
+      const ok=await api('rpc/send_christmas_wish',{p_id:id,p_message:text,p_signature:signature,p_public:true});
+      if(ok!==true)throw Error('unconfirmed');
+      return record({id,message:text,signature});
+    }
+    draft.packed??=await pack(id,text,signature,draft.password);
+    const no=await api('rpc/seal_christmas_wish',draft.packed);
+    if(!Number.isSafeInteger(no)||no<1)throw Error('unconfirmed');
+    return record({id,lock_no:no,lock_salt:draft.packed.p_salt});
+  }
+
   function watch(onChange,onStatus){
     const client=new SupabaseLive.RealtimeClient(url+'/realtime/v1',{params:{apikey}});
     return client.channel('public-tree')
       .on('postgres_changes',{event:'*',schema:'public',table:'christmas_wishes'},onChange)
       .subscribe(status=>onStatus(status==='SUBSCRIBED'));
   }
-  return {local,list,add,newId,watch};
+  return {local,list,add,newId,watch,unlock};
 })();
 
 // Height is normalized at the base and tip. Keep the new pigment behind the travelling highlight.
@@ -5810,12 +5949,34 @@ const screenOf=p=>{
   const v=p.clone().project(camera);
   return {x:(v.x+1)*width*.5,y:(1-v.y)*height*.5};
 };
+// Anchor a gold seal to each visible blue butterfly. The hit area stays thumb-sized.
+function makeSeal(){
+  const el=document.createElement('button');
+  el.type='button';el.hidden=true;el.className='seal';
+  el.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#padlock"/></svg><bdi></bdi></span>';
+  $('lockLayer').append(el);
+  el.onclick=()=>{
+    if(flight||sending||!tree.ready||el.hidden)return;
+    const ix=wishes.findIndex(w=>w.key===el.dataset.key);
+    if(ix>=0)openWish(ix);
+  };
+  return el;
+}
+function showSeal(b){
+  const el=b.seal;
+  const hide=!tree.ready||b.depart||b.root.scale.x<.32||!b.screen||!b.active;
+  if(hide){el.hidden=true;return}
+  const x=clamp(b.screen.x,34,width-34),y=clamp(b.screen.y-32,topBound+20,bottomBound-31);
+  el.style.transform='translate3d('+Math.round(x-32)+'px,'+Math.round(y-22)+'px,0)';
+  el.hidden=false;
+}
+
 function makeButterfly(slot){
   const root=new THREE.Group(),hinges=[];
-  const tint=U(new C()),signature=U(0),spirit=U(1);
+  const tint=U(new C()),signature=U(0),spirit=U(1),ice=U(0);
   const mat=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,transparent:true,depthWrite:false,
-    uniforms:{signature,tint,spirit},
+    uniforms:{signature,tint,spirit,ice},
     vertexShader:`attribute vec4 traits;varying vec4 v;uniform float signature;
       void main(){
         v=traits;vec3 p=position;
@@ -5825,7 +5986,7 @@ function makeButterfly(slot){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
     fragmentShader:`
-      varying vec4 v; uniform float signature,spirit;uniform vec3 tint;
+      varying vec4 v; uniform float signature,spirit,ice;uniform vec3 tint;
       void main(){
         float u=v.x,t=v.y;
         float s=u+.057*sin(t*4.+u*3.);
@@ -5841,6 +6002,14 @@ function makeButterfly(slot){
         c*=1.-.583*veins;
         c=mix(c,mix(vec3(.034,.012,.039),vec3(.232,.097,.014),spirit),clamp(.93*margin+rim*.84+.86*exp(-t*9.),0.,1.));
         c+=dust*spots;
+        if(ice>0.){
+          vec3 frosted=mix(vec3(.01,.105,.56),vec3(.07,.72,1.49),smoothstep(.08,.74,t));
+          frosted*=.76+.27*v.z+.16*cell;
+          frosted=mix(frosted,vec3(.56,1.06,1.41),.8*veins+.45*rim);
+          frosted=mix(frosted,vec3(.017,.116,.38),.81*margin);
+          frosted+=spots*vec3(.85,1.38,1.7)+.36*rim;
+          c=frosted*ice;
+        }
         gl_FragColor=vec4(c,.979);
       }`
   });
@@ -5863,7 +6032,7 @@ function makeButterfly(slot){
   thorax.scale.set(.025,.148,.036);root.add(thorax);
   const light=halo(.84,new C(1,.7,.33),.169);
   root.add(light);root.visible=false;scene.add(root);
-  return {slot,root,hinges,light,tint,signature,spirit,active:false,screen:null,phase:0};
+  return {slot,root,hinges,light,tint,signature,spirit,ice,seal:makeSeal(),active:false,screen:null,phase:0};
 }
 for(let i=0;i<CAPACITY;i++)swarm.push(makeButterfly(i));
 function assign(b,wish,origin,start){
@@ -5872,14 +6041,22 @@ function assign(b,wish,origin,start){
   b.depart=null;b.screen=null;b.root.visible=false;b.glide=0;
   b.seed=(id?(.19+id*.381966)%1:.13+b.slot*.49)*TAU;
   b.phase=b.seed;b.flap=b.seed;
-  b.tint.value.copy(id?colorFor(id):new C(b.slot?'#ffe0a1':'#fff8d9'));
+  b.locked=wish?.scope==='locked';
+  b.ice.value=b.locked?1:0;b.seal.hidden=true;
+  if(b.locked){
+    b.seal.dataset.key=wish.key;
+    const n=numberText(wish.number);
+    b.seal.querySelector('bdi').textContent=n;
+    b.seal.setAttribute('aria-label','打开 '+n+' 号密码蝴蝶');
+  }
+  b.tint.value.copy(b.locked?new C('#58cfff'):id?colorFor(id):new C(b.slot?'#ffe0a1':'#fff8d9'));
   b.signature.value=id?(id*.754877666)%1:b.slot*.57;
   b.spirit.value=id?0:1;
   b.light.material.uniforms.tint.value.copy(b.tint.value);
 }
 function releaseAll(){
   waiting.length=0;lastPickup=0;
-  for(const b of swarm){b.root.visible=b.active=false;b.screen=null;b.wish=null;b.depart=null}
+  for(const b of swarm){b.seal.hidden=true;b.root.visible=b.active=false;b.screen=null;b.wish=null;b.depart=null}
 }
 function startSwarm(){
   const t=tree.started;
@@ -5955,7 +6132,7 @@ function updateSwarm(dt,now){
     const attached=b===selected;
     const hover=tree.hover===b;
     const motion=reduced.matches?0:dt;
-    b.phase+=motion*(hover?.1:1)*(.86+.15*sin(b.phase*1.16)+.073*cos(b.seed));
+    b.phase+=motion*(b.locked?.64:1)*(hover?.1:1)*(.86+.15*sin(b.phase*1.16)+.073*cos(b.seed));
     const s=b.phase,i=b.slot;
     let p=roam(b);
     let size=(b.wish?.606:.625)+.044*cos(b.seed*7.)+.044*sin(s*.8);
@@ -6008,16 +6185,24 @@ function updateSwarm(dt,now){
       p.y+=.53*sin(k*Math.PI);size*=smooth(age/.73);
       if(k===1)b.origin='free';
     }
+    if(b.locked){
+      size*=1.50;
+      b.ice.value=.94+.16*sin(s*4);
+    }
     if(hover&&!attached)size*=1.09;
     b.root.visible=size>.01;
     b.root.position.copy(p);b.root.quaternion.copy(camera.quaternion);
     b.root.rotateZ(roll);b.root.rotateX(.137+.185*sin(s)*(.99-rest));b.root.rotateY(turn);
     b.root.scale.setScalar(max(size,.001));
     b.flap+=motion*13.36*(1+.118*sin(b.seed+s*1.84))*(1-.89*rest);
-    const beat=.525+.49*sin(b.flap)*(.99-.42*rest);
+    const beat=(b.locked?.37:.525)+(b.locked?.31:.49)*sin(b.flap)*(.99-.42*rest);
     b.hinges[0].rotation.y=beat;b.hinges[1].rotation.y=-beat;
     b.light.material.uniforms.strength.value=(attached?.55:hover?.446:.207)+.056*sin(s*3);
     b.screen=screenOf(p);
+    if(b.locked){
+      b.light.material.uniforms.strength.value=.33+.12*sin(s*4);
+      showSeal(b);
+    }
     if(attached){
       light.uReader.value.set(b.screen.x/width,1-b.screen.y/height);
       if(b.rest.shown)positionVerse(b.screen);
@@ -6101,6 +6286,7 @@ function frame(){
   tree.update(delta,now);
   frameView();
   if(flight)updateFlight(delta,now);
+  if(pendingNumber&&bookLoaded&&tree.ready)followLink();
   updateSwarm(delta,now);
   if(mouse&&!dragging&&!down&&!flight&&!selected)hover(pick(mouse));
   composer.render(delta);
@@ -6148,30 +6334,51 @@ const finishGarden=prepareGarden(tree);
 
 
 const delivery=$('delivery'),signature=$('signature'),hint=$('deliveryHint');
+const letterPassword=$('letterPassword');
 const isPublic=()=>$('publicWish').checked;
 let sending=false,retry=null,syncTimer,reading=false,dirty=false,live=false,revision=0;
 function describeAudience(problem=''){
   hint.classList.toggle('problem',!!problem);
-  hint.textContent=problem||(isPublic()?'祝福和署名将公开，任何人都可以看见。':'私信只送给树主人，你可在本页重读。');
+  const locked=$('lockedWish').checked;
+  $('secretRow').hidden=!locked;
+  hint.textContent=problem||(isPublic()?'祝福和署名将公开，所有人都可以阅读。':
+    locked?'请另行告诉对方密码。密码丢失无法找回。':'选择一种方式，再放飞祝福。');
 }
 function writing(show){
   if(sending||flight)return;
   delivery.hidden=!show;
   footer.classList.toggle('editing',show);
   input.setAttribute('aria-expanded',String(show));
-  if(show){flyAway();notify('');describeAudience()}
+  if(show){flyAway();notify('');$('receipt').hidden=true;describeAudience()}
+  else mask(letterPassword,$('revealWrite'));
   fitKeyboard();
 }
 function fitKeyboard(){
   const v=window.visualViewport;
   const overlap=v&&!delivery.hidden?Math.max(0,innerHeight-v.height-v.offsetTop):0;
   footer.style.bottom=overlap>0?(overlap+6)+'px':'';
+  if(v){
+    delivery.style.setProperty('--writing-height',Math.max(100,v.height-86)+'px');
+    card.style.setProperty('--card-height',Math.max(120,v.height-16)+'px');
+    if(card.open){
+      const mid=v.offsetTop+v.height*.5;
+      card.style.top=(2*mid-innerHeight)+'px';
+    }
+  }
 }
 window.visualViewport?.addEventListener('resize',fitKeyboard);
 window.visualViewport?.addEventListener('scroll',fitKeyboard);
 input.addEventListener('focus',()=>writing(true));
 input.addEventListener('click',()=>{if(delivery.hidden)writing(true)});
-for(const el of form.querySelectorAll('input[type=radio]'))el.onchange=()=>describeAudience();
+for(const el of form.querySelectorAll('input[type=radio]'))el.onchange=()=>{
+  if(isPublic()){letterPassword.value='';mask(letterPassword,$('revealWrite'))}
+  describeAudience();
+  if($('lockedWish').checked)letterPassword.focus({preventScroll:true});
+};
+form.addEventListener('input',()=>{
+  retry=null;
+  if(hint.classList.contains('problem'))describeAudience();
+});
 $('fold').onclick=()=>{writing(false);document.activeElement?.blur()};
 form.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.isComposing){writing(false);document.activeElement?.blur()}
@@ -6185,11 +6392,11 @@ function mergePublic(rows){
   let removed=false;
   for(let i=wishes.length-1;i>=0;i--){
     const old=wishes[i];
-    if(old.scope!=='public')continue;
+    if(old.scope==='local')continue;
     const item=current.get(old.key);
     if(item){
       known.add(old.key);
-      if(old.text!==item.text||old.signature!==item.signature){
+      if(old.text!==item.text||old.signature!==item.signature||old.salt!==item.salt){
         Object.assign(old,item);
         if(selected?.wish===old&&selected.rest?.shown)showVerse(selected);
       }
@@ -6200,7 +6407,7 @@ function mergePublic(rows){
       if(b){
         if(selected===b)flyAway();
         if(tree.hover===b)hover();
-        b.active=b.root.visible=false;b.wish=null;b.screen=null;b.depart=null;
+        b.seal.hidden=true;b.active=b.root.visible=false;b.wish=null;b.screen=null;b.depart=null;
       }
       const pos=waiting.indexOf(old);
       if(pos>=0)waiting.splice(pos,1);
@@ -6234,7 +6441,7 @@ async function refresh(){
   try{
     const rows=await WishStore.list();
     if(sending||flight||revision!==start)dirty=true;
-    else mergePublic(rows);
+    else {mergePublic(rows);bookLoaded=true;followLink()}
     $('openBook').removeAttribute('data-offline');
   }catch{
     $('openBook').setAttribute('data-offline','');
@@ -6253,7 +6460,7 @@ function startSync(){
   window.addEventListener('pageshow',e=>{if(e.persisted)scheduleSync(0)});
 }
 function wishLabel(w){
-  return (w.scope==='public'?'公开':w.scope==='private'?'私信':'本机')+' · '+(w.signature||'匿名');
+  return (w.scope==='public'?'公开':'本机')+' · '+(w.signature||'匿名');
 }
 
 let noticeTimer,cardIndex=0;
@@ -6263,22 +6470,159 @@ function notify(text){
 }
 function countWishes(){$('total').textContent=wishes.length||''}
 countWishes();
+let readEpoch=0,shownKey=null,receiptNo=0;
+const readLock=$('readLock'),passphrase=$('passphrase'),unlockStatus=$('unlockStatus');
+const numberText=n=>String(n).padStart(3,'0');
+function mask(field,button,visible=false){
+  field.type=visible?'text':'password';
+  button.setAttribute('aria-pressed',String(visible));
+  button.setAttribute('aria-label',visible?'隐藏密码':'显示密码');
+}
+for(const [field,button] of [[letterPassword,$('revealWrite')],[passphrase,$('revealRead')]]){
+  button.onclick=()=>mask(field,button,field.type==='password');
+}
+function shareLink(n){
+  const base=location.protocol==='https:'?location.origin+location.pathname:'https://allenykl.github.io/XWR_Christmas/';
+  return base+'#letter='+n;
+}
+async function copyLink(n,status,box){
+  const url=shareLink(n);
+  box.hidden=true;
+  try{
+    await navigator.clipboard.writeText(url);
+    status.textContent='链接已复制，密码请另发';
+  }catch{
+    status.textContent='请复制链接，密码另发';
+    box.value=url;box.hidden=false;box.focus();box.select();
+  }
+}
+function receipt(w){
+  receiptNo=w.number;
+  $('receiptName').textContent='密码蝴蝶 · '+numberText(receiptNo)+' 号';
+  $('receiptHelp').textContent='将密码单独告诉对方';
+  $('receiptFallback').hidden=true;
+  $('receipt').hidden=false;
+}
+$('dismissReceipt').onclick=()=>$('receipt').hidden=true;
+$('copyReceipt').onclick=()=>copyLink(receiptNo,$('receiptHelp'),$('receiptFallback'));
+$('copyLetter').onclick=()=>copyLink(wishes[cardIndex].number,$('shareStatus'),$('copyFallback'));
+function clearLetter(){
+  readEpoch++;
+  shownKey=null;
+  passphrase.value='';mask(passphrase,$('revealRead'));
+  readLock.hidden=true;readLock.removeAttribute('aria-busy');
+  for(const el of readLock.elements)el.disabled=false;
+  $('unlockBtn').textContent='解锁祝福';
+  $('message').textContent='';$('byline').textContent='';
+  $('shareStatus').textContent='';$('copyFallback').hidden=true;
+  $('lockShape').setAttribute('href','#padlock');
+  card.classList.remove('opened');
+  unlockStatus.classList.remove('problem');
+  unlockStatus.textContent='任何知道密码的人都可以阅读';
+}
+function showText(text,author){
+  $('message').hidden=$('byline').hidden=false;
+  $('message').lang=/[\u3400-\u9fff]/.test(text)?'zh-CN':'en';
+  $('message').textContent=text;
+  $('message').scrollTop=0;
+  $('byline').textContent=author;
+}
 function openWish(index){
   if(!wishes.length){
-    notify($('openBook').hasAttribute('data-offline')?'暂时无法同步，正在重试':'还没有公开祝福，写下第一句吧');scheduleSync(0);return;
+    notify($('openBook').hasAttribute('data-offline')?'暂时无法同步，正在重试':'还没有祝福，写下第一句吧');scheduleSync(0);return;
   }
   cardIndex=(index+wishes.length)%wishes.length;
-  const wish=wishes[cardIndex];
-  $('count').textContent='愿望簿  /  '+String(cardIndex+1).padStart(2,'0')+'  ·  '+String(wishes.length).padStart(2,'0');
-  card.style.setProperty('--butterfly', '#'+colorFor(wish.id).getHexString());
+  const wish=wishes[cardIndex],locked=wish.scope==='locked';
   $('prev').disabled=$('next').disabled=wishes.length<2;
-  $('message').lang=/[\u3400-\u9fff]/.test(wish.text)?'zh-CN':'en';
-  $('message').textContent=wish.text;
-  $('byline').textContent=wishLabel(wish);
-  $('message').scrollTop=0;
+  // A cloud refresh must not erase an in-progress password or display another letter.
+  if(locked&&card.open&&shownKey===wish.key)return;
+  clearLetter();
+  shownKey=wish.key;
+  card.classList.toggle('secure',locked);
+  $('count').textContent=locked?'密码祝福 · '+numberText(wish.number)+' 号':
+    '愿望簿  /  '+String(cardIndex+1).padStart(2,'0')+'  ·  '+String(wishes.length).padStart(2,'0');
+  card.style.setProperty('--butterfly',locked?'#89ddff':'#'+colorFor(wish.id).getHexString());
+  $('lockMedallion').hidden=readLock.hidden=$('copyLetter').hidden=!locked;
+  $('message').hidden=$('byline').hidden=locked;
+  if(!locked)showText(wish.text,wishLabel(wish));
   flyAway();hover();
+  $('receipt').hidden=true;
+  if(!delivery.hidden)writing(false);
   if(!card.open)card.showModal();
+  card.scrollTop=0;
+  if(locked&&matchMedia('(pointer:fine)').matches)passphrase.focus({preventScroll:true});
+  else if(!locked&&document.activeElement===passphrase)$('close').focus({preventScroll:true});
+  fitKeyboard();
 }
+passphrase.addEventListener('input',()=>{
+  if(unlockStatus.classList.contains('problem')){
+    unlockStatus.classList.remove('problem');
+    unlockStatus.textContent='任何知道密码的人都可以阅读';
+  }
+});
+readLock.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const w=wishes[cardIndex];
+  if(!card.open||w?.scope!=='locked'||readLock.hidden||readLock.hasAttribute('aria-busy'))return;
+  const epoch=++readEpoch;
+  const current=()=>epoch===readEpoch&&shownKey===w.key&&card.open;
+  const secret=passphrase.value.trim();
+  if(!secret){unlockStatus.textContent='请先输入密码';passphrase.focus();return}
+  mask(passphrase,$('revealRead'));
+  readLock.setAttribute('aria-busy','true');
+  for(const el of readLock.elements)el.disabled=true;
+  $('unlockBtn').textContent='正在解锁…';
+  unlockStatus.classList.remove('problem');
+  unlockStatus.textContent='正在打开这封祝福…';
+  try{
+    const clear=await WishStore.unlock(w,secret);
+    if(!current())return;
+    // Plaintext exists only in this open dialog. Never attach it to a synced wish.
+    passphrase.value='';readLock.hidden=true;
+    $('lockShape').setAttribute('href','#unlocked');
+    showText(clear.text,clear.signature||'匿名');
+    card.classList.add('opened');
+    card.scrollTop=0;
+    $('close').focus({preventScroll:true});
+  }catch(err){
+    if(!current())return;
+    unlockStatus.classList.add('problem');
+    unlockStatus.textContent=({
+      denied:'密码不对，请检查后重试。',
+      unavailable:'这条祝福已被移除。',
+      wait:'尝试次数过多，请在 '+(err.seconds||60)+' 秒后再试。',
+      invalid:'无法读取这条祝福，请联系发送者。',
+      unsupported:'请用支持加密的浏览器打开 HTTPS 链接。'
+    })[err.message]||'暂时无法连接，请稍后重试。';
+    if(err.message==='denied')passphrase.value='';
+  }finally{
+    if(current()){
+      readLock.removeAttribute('aria-busy');
+      for(const el of readLock.elements)el.disabled=false;
+      $('unlockBtn').textContent='解锁祝福';
+    }
+  }
+});
+function linkNumber(){
+  const m=/^#letter=([1-9][0-9]{0,9})$/.exec(location.hash);
+  return m?Number(m[1]):0;
+}
+let pendingNumber=linkNumber(),bookLoaded=false;
+function followLink(){
+  if(!pendingNumber||!bookLoaded||!tree.ready||flight||sending)return;
+  const i=wishes.findIndex(w=>w.scope==='locked'&&w.number===pendingNumber);
+  pendingNumber=0;
+  if(i<0){notify('没有找到这只蝴蝶，请核对链接');return}
+  openWish(i);
+}
+window.addEventListener('hashchange',()=>{
+  pendingNumber=linkNumber();
+  if(pendingNumber){
+    if(tree.started===null)tree.ignite();
+    bookLoaded=false;scheduleSync(0);
+  }else if(card.open)card.close();
+});
+
 $('openBook').onclick=()=>openWish(wishes.length-1);
 $('prev').onclick=()=>openWish(cardIndex-1);
 $('next').onclick=()=>openWish(cardIndex+1);
@@ -6288,10 +6632,18 @@ card.onclick=e=>{
   if(e.target===card&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))card.close();
 };
 card.onkeydown=e=>{
+  if(e.target.tagName==='INPUT'||e.isComposing)return;
   if(e.key==='ArrowLeft')openWish(cardIndex-1);
   if(e.key==='ArrowRight')openWish(cardIndex+1);
 };
-card.onclose=()=>{idle=1.1};
+card.onclose=()=>{
+  idle=1.1;
+  if(!card.open){clearLetter();card.style.top='';if(linkNumber())history.replaceState(null,'',location.pathname+location.search)}
+};
+window.addEventListener('pagehide',()=>{
+  if(card.open)card.close();
+  clearLetter();letterPassword.value='';retry=null;
+});
 const palettes=document.querySelectorAll('[data-palette]');
 for(const b of palettes)b.onclick=()=>{
   tree.setPalette(b.dataset.palette);
@@ -6330,6 +6682,7 @@ function flyAway(){
   controls.enabled=!flight;idle=1.38;hover();
 }
 function perch(b){
+  if(b.locked){openWish(wishes.indexOf(b.wish));return}
   flyAway();
   const pt=b.screen;
   let target=null,score=Infinity;
@@ -6356,7 +6709,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.open)flyAway()}
 $('ignite').onclick=()=>tree.ignite();
 $('replay').onclick=()=>{
   if(flight||sending||!tree.ready)return;
-  writing(false);flyAway();hover();releaseAll();notify('');
+  $('receipt').hidden=true;writing(false);flyAway();hover();releaseAll();notify('');
   tree.ready=false;tree.started=null;tree.ignition=-1;
   footer.classList.remove('shown');footer.inert=true;$('replay').hidden=true;
   $('ignite').disabled=false;$('ignite').classList.remove('faded');
@@ -6504,7 +6857,8 @@ function updateFlight(delta,now){
       f.outgoing.active=false;f.outgoing.root.visible=false;
     }
     birth(f.wish,now);
-    notify(f.wish.scope==='private'?'私信已送达树主人，本页可重读':'祝福已公开，轻触彩蝶就能重读');
+    if(f.wish.scope==='locked')receipt(f.wish);
+    else notify('祝福已公开，轻触彩蝶就能重读');
   }
   if(f.landed){
     flash.material.uniforms.strength.value=1.15*(1-smooth(b*1.6));
@@ -6524,27 +6878,24 @@ form.addEventListener('submit',async e=>{
   if(delivery.hidden){input.focus();writing(true);return}
   const text=input.value.trim(),name=signature.value.trim(),share=isPublic();
   if(!text){input.focus();describeAudience('先写下一句祝福吧。');return}
-  if(!retry||text!==retry.text||name!==retry.signature||share!==retry.isPublic){
-    retry={key:WishStore.newId(),text,signature:name,isPublic:share};
+  if(!share&&!$('lockedWish').checked){describeAudience('请先选「公开祝福」或「密码祝福」。');return}
+  const password=share?'':letterPassword.value.trim();
+  if(!share&&Array.from(password.normalize('NFC')).length<6){
+    letterPassword.focus();describeAudience('请设置至少 6 个字符的密码，不要使用常用密码。');return;
+  }
+  if(!share&&!crypto.subtle){describeAudience('此浏览器不支持加密，请用浏览器打开 HTTPS 链接。');return}
+  if(!retry||text!==retry.text||name!==retry.signature||share!==retry.isPublic||password!==retry.password){
+    retry={key:WishStore.newId(),text,signature:name,isPublic:share,password};
   }
   sending=true;revision++;
+  mask(letterPassword,$('revealWrite'));
   for(const el of form.elements)el.disabled=true;
   $('replay').disabled=true;
   form.setAttribute('aria-busy','true');
-  hint.textContent='正在送出祝福…';
+  hint.textContent=share?'正在送出祝福…':'正在加密并放飞…';
+  let wish;
   try{
-    const wish=await WishStore.add(retry);
-    retry=null;
-    sending=false;
-    for(const el of form.elements)el.disabled=false;
-    writing(false);
-    form.reset();$('privateWish').checked=true;
-    if(wishes.some(w=>w.key===wish.key)){
-      form.removeAttribute('aria-busy');$('replay').disabled=false;
-      notify('祝福已经送达');scheduleSync();return;
-    }
-    wishes.push(wish);countWishes();
-    startFlight(wish);
+    wish=await WishStore.add(retry);
   }catch(error){
     sending=false;
     for(const el of form.elements)el.disabled=false;
@@ -6552,7 +6903,19 @@ form.addEventListener('submit',async e=>{
     form.removeAttribute('aria-busy');
     describeAudience(error.message==='HTTP 429'?'祝福太多啦，请稍后再试。':'未能确认送达。内容已保留，请重试。');
     if(dirty)scheduleSync();
+    return;
   }
+  retry=null;sending=false;
+  for(const el of form.elements)el.disabled=false;
+  writing(false);form.reset();$('lockedWish').checked=$('publicWish').checked=false;letterPassword.value='';$('secretRow').hidden=true;
+  if(wishes.some(w=>w.key===wish.key)){
+    form.removeAttribute('aria-busy');$('replay').disabled=false;
+    if(wish.scope==='locked')receipt(wish);
+    else notify('祝福已经送达');
+    scheduleSync();return;
+  }
+  wishes.push(wish);countWishes();
+  startFlight(wish);
 });
 
 let composing=false;
@@ -6612,6 +6975,7 @@ else{
 }
 
 
+if(pendingNumber)tree.ignite();
 frame();statusEl.classList.add('ready');startSync();
 
 </script>
