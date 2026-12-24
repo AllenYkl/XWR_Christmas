@@ -195,8 +195,6 @@ footer.editing #notice{display:none}
 /* Encrypted letters */
 #secretRow,.secretLine{display:flex;align-items:center;gap:6px;border:1px solid #f5cf9745;border-radius:12px;padding:0 5px 0 12px;background:#09060c66}
 #secretRow{margin-top:10px}
-#lockedWish+span{flex-direction:column;gap:1px;padding:4px 0;line-height:1.35}
-#lockedWish+span small{display:block;color:#c7def0;font-size:11px}
 #secretRow:focus-within,.secretLine:focus-within{border-color:#f4d49a}
 #secretRow input,.secretLine input{flex:1;min-width:0;width:0;user-select:text;outline:none;font:16px var(--mono);height:41px;letter-spacing:.03em}
 #secretRow input::placeholder,.secretLine input::placeholder{font-size:13px;color:#d3c1ba}
@@ -222,7 +220,6 @@ footer.editing~#receipt{display:none}
 #unlockStatus,#shareStatus{font-size:12px;text-align:center;line-height:1.6;color:#c2d5df;min-height:1.6em;margin:10px auto}
 #unlockStatus.problem{color:#ffc09d}
 #unlockBtn{width:100%;padding:0 16px;font-size:14px;letter-spacing:.17em;background:linear-gradient(130deg,#fce4b9,#edc17f);border-radius:24px;color:#251827}
-#ownerOpen{margin:4px auto 0;display:block;color:#b3def6;font-size:13px;letter-spacing:.04em;min-height:44px}
 #unlockBtn:hover{color:#000;filter:brightness(1.06)}
 #copyLetter{display:flex;justify-content:center;gap:6px;font-size:12px;color:#ded2ba;margin:4px auto 0}
 #copyLetter svg{width:16px}
@@ -407,7 +404,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
       <div role="radiogroup" aria-label="谁能看到祝福">
         <label class="choice"><input type="radio" name="visibility" value="public" id="publicWish"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>公开祝福</span></label>
-        <label class="choice"><input type="radio" name="visibility" value="locked" id="lockedWish"><span>密码祝福<small>管理员也可读</small></span></label>
+        <label class="choice"><input type="radio" name="visibility" value="locked" id="lockedWish"><span>密码祝福</span></label>
       </div>
       <div id="secretRow" hidden>
         <input type="password" id="letterPassword" placeholder="设置密码，至少 6 个字符" maxlength="64" aria-label="设置这条祝福的密码" autocomplete="new-password" autocapitalize="off" spellcheck="false" enterkeyhint="send">
@@ -442,8 +439,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <p id="unlockStatus" role="status"></p>
     <button type="submit" id="unlockBtn">解锁祝福</button>
-    <button type="button" id="ownerOpen" hidden>用管理员钥匙打开</button>
-    <input id="ownerFile" type="file" accept=".json,application/json" hidden>
   </form>
 
   <div id="winter-scroll" tabindex="0" aria-label="圣诞来信" hidden>
@@ -4686,24 +4681,6 @@ const WishStore=(()=>{
       return await readContent(w,content,data.subarray(60));
     }catch{throw Error('invalid')}
   }
-  async function unlockOwner(w,file){
-    if(!w.shared||!file||file.size>8192)throw Error('owner');
-    let owner,capability;
-    try{
-      const data=JSON.parse(await file.text());
-      if(data.format!=='tree-owner-v1'||typeof data.access!=='string'||!/^[a-f0-9]{64}$/.test(data.access))throw Error();
-      owner=await crypto.subtle.importKey('pkcs8',decode(data.privateKey),rsa,false,['unwrapKey']);
-      capability=data.access;
-    }catch{throw Error('owner')}
-    const result=await api('rpc/open_shared_letter',{p_id:w.key,p_capability:capability})
-      .catch(err=>{throw /HTTP 40[13]/.test(err.message)?Error('owner'):err});
-    if(result.error)throw Error(result.error);
-    try{
-      const key=await crypto.subtle.unwrapKey('raw',decode(result.wrapped),owner,
-        {name:'RSA-OAEP',label:context(w.key+'/owner')},'AES-GCM',false,['decrypt']);
-      return await readContent(w,key,decode(result.box));
-    }catch{throw Error('owner')}
-  }
   async function add(draft){
     const {key:id,text,signature,isPublic}=draft;
     if(isPublic){
@@ -4724,7 +4701,7 @@ const WishStore=(()=>{
       .on('postgres_changes',{event:'*',schema:'public',table:'christmas_wishes'},onChange)
       .subscribe(status=>onStatus(status==='SUBSCRIBED'));
   }
-  return {local,list,add,newId,watch,unlock,unlockOwner};
+  return {local,list,add,newId,watch,unlock};
 })();
 
 // Height is normalized at the base and tip. Keep the new pigment behind the travelling highlight.
@@ -6469,7 +6446,7 @@ function describeAudience(problem=''){
   const locked=$('lockedWish').checked;
   $('secretRow').hidden=!locked;
   hint.textContent=problem||(isPublic()?'祝福和署名将公开，所有人都可以阅读。':
-    locked?'发送即同意管理员阅读祝福和署名，其他人需密码。':'选择一种方式，再放飞祝福。');
+    locked?'祝福和署名仅持密码者与管理员可读。':'选择一种方式，再放飞祝福。');
 }
 function writing(show){
   if(sending||flight)return;
@@ -6691,7 +6668,6 @@ function clearLetter(){
   readEpoch++;
   shownKey=null;
   passphrase.value='';mask(passphrase,$('revealRead'));
-  $('ownerOpen').hidden=true;$('ownerFile').value='';
   readLock.hidden=true;readLock.removeAttribute('aria-busy');
   for(const el of readLock.elements)el.disabled=false;
   $('unlockBtn').textContent='解锁祝福';
@@ -6726,7 +6702,6 @@ function openWish(index){
     '愿望簿  /  '+String(cardIndex+1).padStart(2,'0')+'  ·  '+String(wishes.length).padStart(2,'0');
   card.style.setProperty('--butterfly',locked?'#89ddff':'#'+colorFor(wish.id).getHexString());
   readLock.hidden=$('copyLetter').hidden=!locked;
-  $('ownerOpen').hidden=!locked||!wish.shared;
   $('message').hidden=$('byline').hidden=locked;
   if(!locked)showText(wish.text,wishLabel(wish));
   flyAway();hover();
@@ -6744,20 +6719,14 @@ passphrase.addEventListener('input',()=>{
     unlockStatus.textContent='请使用发送者告诉你的密码';
   }
 });
-readLock.addEventListener('submit',e=>{e.preventDefault();readWish()});
-$('ownerOpen').onclick=()=>$('ownerFile').click();
-$('ownerFile').onchange=e=>{
-  const file=e.target.files[0];e.target.value='';
-  if(file)readWish(file);
-};
-async function readWish(file){
+readLock.addEventListener('submit',async e=>{
+  e.preventDefault();
   const w=wishes[cardIndex];
   if(!card.open||w?.scope!=='locked'||readLock.hidden||readLock.hasAttribute('aria-busy'))return;
   const epoch=++readEpoch;
   const current=()=>epoch===readEpoch&&shownKey===w.key&&card.open;
-  if(file&&!w.shared)return;
   const secret=passphrase.value.trim();
-  if(!file&&!secret){unlockStatus.textContent='请先输入密码';passphrase.focus();return}
+  if(!secret){unlockStatus.textContent='请先输入密码';passphrase.focus();return}
   mask(passphrase,$('revealRead'));
   readLock.setAttribute('aria-busy','true');
   for(const el of readLock.elements)el.disabled=true;
@@ -6765,7 +6734,7 @@ async function readWish(file){
   unlockStatus.classList.remove('problem');
   unlockStatus.textContent='正在打开这封祝福…';
   try{
-    const clear=file?await WishStore.unlockOwner(w,file):await WishStore.unlock(w,secret);
+    const clear=await WishStore.unlock(w,secret);
     if(!current())return;
     // Plaintext exists only in this open dialog. Never attach it to a synced wish.
     passphrase.value='';readLock.hidden=true;
@@ -6778,7 +6747,6 @@ async function readWish(file){
     if(!current())return;
     unlockStatus.classList.add('problem');
     unlockStatus.textContent=({
-      owner:'钥匙不匹配，请选择这棵树的管理员钥匙文件。',
       denied:'密码不对，请检查后重试。',
       unavailable:'这条祝福已被移除。',
       wait:'尝试次数过多，请在 '+(err.seconds||60)+' 秒后再试。',
@@ -6793,7 +6761,7 @@ async function readWish(file){
       $('unlockBtn').textContent='解锁祝福';
     }
   }
-}
+});
 function linkNumber(){
   const m=/^#letter=([1-9][0-9]{0,9})$/.exec(location.hash);
   return m?Number(m[1]):0;
