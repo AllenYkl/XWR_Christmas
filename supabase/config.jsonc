@@ -1,0 +1,5 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "XWR_Christmas",
+  "db": { "major_version": 17 }
+}
